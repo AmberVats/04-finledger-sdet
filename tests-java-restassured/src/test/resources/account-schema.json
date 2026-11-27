@@ -1,5 +1,5 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$schema": "http://json-schema.org/draft-04/schema#",
   "title": "AccountResponse",
   "type": "object",
   "required": ["id", "owner_name", "currency", "balance", "status", "created_at"],

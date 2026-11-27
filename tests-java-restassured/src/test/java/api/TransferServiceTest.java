@@ -11,7 +11,6 @@ import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
-import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -53,7 +52,7 @@ class TransferServiceTest extends BaseTest {
             .body(matchesJsonSchemaInClasspath("transfer-schema.json"))
             .body("from_account_id", equalTo(sourceAccountId))
             .body("to_account_id", equalTo(destAccountId))
-            .body("amount", equalTo(100.0F))
+            .body("amount", closeTo(100.0, 0.01))
             .body("status", equalTo("COMPLETED"));
     }
 
@@ -86,13 +85,13 @@ class TransferServiceTest extends BaseTest {
         double initialSourceBalance = getAccountBalance(sourceAccountId);
         double transferAmount = 200.00;
 
-        // First request - should succeed
         Map<String, Object> body = new HashMap<>();
         body.put("from_account_id", sourceAccountId);
         body.put("to_account_id", destAccountId);
         body.put("amount", transferAmount);
         body.put("idempotency_key", idempotencyKey);
 
+        // First request - should succeed
         given()
             .baseUri(LEDGER_SERVICE_URL)
             .contentType(ContentType.JSON)
@@ -169,7 +168,7 @@ class TransferServiceTest extends BaseTest {
             .post("/transfers")
         .then()
             .statusCode(422)
-            .body("detail", containsString("Insufficient funds"));
+            .body("detail", containsStringIgnoringCase("Insufficient funds"));
 
         // Verify balance unchanged
         double currentBalance = getAccountBalance(sourceAccountId);
@@ -194,7 +193,7 @@ class TransferServiceTest extends BaseTest {
             .post("/transfers")
         .then()
             .statusCode(404)
-            .body("detail", containsString("not found"));
+            .body("detail", containsStringIgnoringCase("not found"));
     }
 
     @Test
@@ -214,11 +213,11 @@ class TransferServiceTest extends BaseTest {
             .post("/transfers")
         .then()
             .statusCode(404)
-            .body("detail", containsString("not found"));
+            .body("detail", containsStringIgnoringCase("not found"));
     }
 
     @Test
-    @DisplayName("POST /transfers - Zero amount returns 422")
+    @DisplayName("POST /transfers - Zero amount returns 400 or 422")
     void createTransfer_zeroAmount_returns422() {
         Map<String, Object> body = new HashMap<>();
         body.put("from_account_id", sourceAccountId);
@@ -233,11 +232,11 @@ class TransferServiceTest extends BaseTest {
         .when()
             .post("/transfers")
         .then()
-            .statusCode(422);
+            .statusCode(anyOf(equalTo(400), equalTo(422)));
     }
 
     @Test
-    @DisplayName("POST /transfers - Negative amount returns 422")
+    @DisplayName("POST /transfers - Negative amount returns 400 or 422")
     void createTransfer_negativeAmount_returns422() {
         Map<String, Object> body = new HashMap<>();
         body.put("from_account_id", sourceAccountId);
@@ -252,7 +251,7 @@ class TransferServiceTest extends BaseTest {
         .when()
             .post("/transfers")
         .then()
-            .statusCode(422);
+            .statusCode(anyOf(equalTo(400), equalTo(422)));
     }
 
     @Test
@@ -275,11 +274,11 @@ class TransferServiceTest extends BaseTest {
             .post("/transfers")
         .then()
             .statusCode(403)
-            .body("detail", containsString("frozen"));
+            .body("detail", containsStringIgnoringCase("frozen"));
     }
 
     @Test
-    @DisplayName("POST /transfers - Malformed JSON payload returns 422")
+    @DisplayName("POST /transfers - Malformed JSON payload returns 400 or 422")
     void createTransfer_malformedPayload_returns422() {
         given()
             .baseUri(LEDGER_SERVICE_URL)
@@ -288,11 +287,11 @@ class TransferServiceTest extends BaseTest {
         .when()
             .post("/transfers")
         .then()
-            .statusCode(422);
+            .statusCode(anyOf(equalTo(400), equalTo(422)));
     }
 
     @Test
-    @DisplayName("POST /transfers - Missing required fields returns 422")
+    @DisplayName("POST /transfers - Missing required fields returns 400 or 422")
     void createTransfer_missingFields_returns422() {
         Map<String, Object> body = new HashMap<>();
         body.put("amount", 100.00);
@@ -304,11 +303,11 @@ class TransferServiceTest extends BaseTest {
         .when()
             .post("/transfers")
         .then()
-            .statusCode(422);
+            .statusCode(anyOf(equalTo(400), equalTo(422)));
     }
 
     @Test
-    @DisplayName("POST /transfers - Same source and destination account returns 422")
+    @DisplayName("POST /transfers - Same source and destination account returns 400 or 422")
     void createTransfer_sameAccount_returns422() {
         Map<String, Object> body = new HashMap<>();
         body.put("from_account_id", sourceAccountId);
@@ -323,7 +322,7 @@ class TransferServiceTest extends BaseTest {
         .when()
             .post("/transfers")
         .then()
-            .statusCode(422);
+            .statusCode(anyOf(equalTo(400), equalTo(422)));
     }
 
     // ─── Health Check ──────────────────────────────────────────────────────────

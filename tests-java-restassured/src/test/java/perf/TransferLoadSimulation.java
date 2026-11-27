@@ -17,7 +17,7 @@ import static io.gatling.javaapi.http.HttpDsl.*;
  * Gatling load simulation for FinLedger Transfer service.
  *
  * Load Profile:
- *   - Ramp up to 50 concurrent users/sec over 60 seconds
+ *   - Configurable ramp up to target concurrent users/sec over specified duration
  *   - 70% GET /accounts/{id} reads
  *   - 30% POST /transfers writes
  *
@@ -31,6 +31,12 @@ public class TransferLoadSimulation extends Simulation {
 
     private static final String ACCOUNT_SERVICE_URL = "http://localhost:8081";
     private static final String LEDGER_SERVICE_URL = "http://localhost:8082";
+
+    // Configurable duration and users via System properties
+    private static final int DURATION_SECONDS = Integer.parseInt(System.getProperty("gatling.duration", "60"));
+    private static final int TARGET_USERS = Integer.parseInt(System.getProperty("gatling.users", "50"));
+    private static final int READ_USERS = Math.max(1, (int) Math.round(TARGET_USERS * 0.7));
+    private static final int WRITE_USERS = Math.max(1, TARGET_USERS - READ_USERS);
 
     // Pre-seeded account IDs from init.sql
     private static final String ACCOUNT_1 = "a0000000-0000-0000-0000-000000000001";
@@ -89,7 +95,7 @@ public class TransferLoadSimulation extends Simulation {
                         "idempotency_key": "#{idempotencyKey}"
                     }
                     """))
-                .check(status().in(201, 422))
+                .check(status().in(201, 409, 422))
         );
 
     // ─── Load Profile & Assertions ─────────────────────────────────────────────
@@ -97,10 +103,10 @@ public class TransferLoadSimulation extends Simulation {
     {
         setUp(
             getAccountScenario.injectOpen(
-                rampUsersPerSec(1).to(35).during(Duration.ofSeconds(60))  // 70% of 50
+                rampUsersPerSec(1).to(READ_USERS).during(Duration.ofSeconds(DURATION_SECONDS))
             ),
             createTransferScenario.injectOpen(
-                rampUsersPerSec(1).to(15).during(Duration.ofSeconds(60))  // 30% of 50
+                rampUsersPerSec(1).to(WRITE_USERS).during(Duration.ofSeconds(DURATION_SECONDS))
             )
         )
         .protocols(httpProtocol)

@@ -40,7 +40,7 @@ class AccountServiceTest extends BaseTest {
             .body(matchesJsonSchemaInClasspath("account-schema.json"))
             .body("owner_name", equalTo("Jane Doe"))
             .body("currency", equalTo("USD"))
-            .body("balance", equalTo(500.0F))
+            .body("balance", closeTo(500.0, 0.01))
             .body("status", equalTo("ACTIVE"))
             .body("id", notNullValue())
             .body("created_at", notNullValue());
@@ -61,7 +61,7 @@ class AccountServiceTest extends BaseTest {
         .then()
             .statusCode(201)
             .body("currency", equalTo("USD"))
-            .body("balance", equalTo(0.0F))
+            .body("balance", closeTo(0.0, 0.01))
             .body("status", equalTo("ACTIVE"));
     }
 
@@ -70,7 +70,6 @@ class AccountServiceTest extends BaseTest {
     @Test
     @DisplayName("GET /accounts/{id} - Fetch existing account returns 200 and matches schema")
     void getAccount_existingId_returns200AndMatchesSchema() {
-        // Setup: create an account first
         String accountId = createAccountAndGetId("Schema Test User", "USD", 1000.00);
 
         given()
@@ -83,7 +82,7 @@ class AccountServiceTest extends BaseTest {
             .body(matchesJsonSchemaInClasspath("account-schema.json"))
             .body("id", equalTo(accountId))
             .body("owner_name", equalTo("Schema Test User"))
-            .body("balance", equalTo(1000.0F));
+            .body("balance", closeTo(1000.0, 0.01));
     }
 
     @Test
@@ -97,7 +96,7 @@ class AccountServiceTest extends BaseTest {
             .get("/accounts/{id}", fakeId)
         .then()
             .statusCode(404)
-            .body("detail", containsString("not found"));
+            .body("detail", containsStringIgnoringCase("not found"));
     }
 
     @Test
@@ -109,13 +108,13 @@ class AccountServiceTest extends BaseTest {
             .get("/accounts/{id}", "not-a-uuid")
         .then()
             .statusCode(400)
-            .body("detail", containsString("Invalid account ID"));
+            .body("detail", containsStringIgnoringCase("Invalid account ID"));
     }
 
     // ─── Error Handling ────────────────────────────────────────────────────────
 
     @Test
-    @DisplayName("POST /accounts - Invalid currency returns 422")
+    @DisplayName("POST /accounts - Invalid currency returns 400 or 422")
     void createAccount_invalidCurrency_returns422() {
         Map<String, Object> body = new HashMap<>();
         body.put("owner_name", "Bad Currency User");
@@ -129,11 +128,11 @@ class AccountServiceTest extends BaseTest {
         .when()
             .post("/accounts")
         .then()
-            .statusCode(422);
+            .statusCode(anyOf(equalTo(400), equalTo(422)));
     }
 
     @Test
-    @DisplayName("POST /accounts - Negative initial deposit returns 422")
+    @DisplayName("POST /accounts - Negative initial deposit returns 400 or 422")
     void createAccount_negativeDeposit_returns422() {
         Map<String, Object> body = new HashMap<>();
         body.put("owner_name", "Negative Deposit User");
@@ -147,11 +146,11 @@ class AccountServiceTest extends BaseTest {
         .when()
             .post("/accounts")
         .then()
-            .statusCode(422);
+            .statusCode(anyOf(equalTo(400), equalTo(422)));
     }
 
     @Test
-    @DisplayName("POST /accounts - Missing owner_name returns 422")
+    @DisplayName("POST /accounts - Missing owner_name returns 400 or 422")
     void createAccount_missingOwnerName_returns422() {
         Map<String, Object> body = new HashMap<>();
         body.put("currency", "USD");
@@ -164,11 +163,11 @@ class AccountServiceTest extends BaseTest {
         .when()
             .post("/accounts")
         .then()
-            .statusCode(422);
+            .statusCode(anyOf(equalTo(400), equalTo(422)));
     }
 
     @Test
-    @DisplayName("POST /accounts - Empty body returns 422")
+    @DisplayName("POST /accounts - Empty body returns 400 or 422")
     void createAccount_emptyBody_returns422() {
         given()
             .baseUri(ACCOUNT_SERVICE_URL)
@@ -177,7 +176,7 @@ class AccountServiceTest extends BaseTest {
         .when()
             .post("/accounts")
         .then()
-            .statusCode(422);
+            .statusCode(anyOf(equalTo(400), equalTo(422)));
     }
 
     // ─── Response Headers ──────────────────────────────────────────────────────

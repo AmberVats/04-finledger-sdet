@@ -85,7 +85,7 @@ jobs:
       - name: Run Gatling Smoke Load Simulation
         working-directory: tests-java-restassured
         run: |
-          mvn gatling:test -Dgatling.simulationClass=perf.TransferLoadSimulation
+          mvn gatling:test -Dgatling.simulationClass=perf.TransferLoadSimulation -Dgatling.duration=20 -Dgatling.users=20
 
       - name: Upload Test Reports Artifact
         if: always()

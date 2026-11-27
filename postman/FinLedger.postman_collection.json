@@ -1,0 +1,394 @@
+{
+  "info": {
+    "_postman_id": "b1a7f05c-d001-49b9-9cf4-fa5f3f019012",
+    "name": "FinLedger Microservices API Suite",
+    "description": "Comprehensive Postman/Newman Collection for FinLedger Account and Ledger Microservices.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health & Smoke",
+      "item": [
+        {
+          "name": "GET Account Service Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Account service status is UP\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(\"UP\");",
+                  "    pm.expect(jsonData.service).to.eql(\"account-service\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlAccount}}/health",
+              "host": ["{{baseUrlAccount}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Ledger Service Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Ledger service status is UP or DEGRADED\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect([\"UP\", \"DEGRADED\"]).to.include(jsonData.status);",
+                  "    pm.expect(jsonData.service).to.eql(\"ledger-service\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlLedger}}/health",
+              "host": ["{{baseUrlLedger}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Account Lifecycle",
+      "item": [
+        {
+          "name": "POST Create Source Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Account created with correct fields\", function () {",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData.currency).to.eql(\"USD\");",
+                  "    pm.expect(jsonData.balance).to.eql(5000);",
+                  "    pm.expect(jsonData.status).to.eql(\"ACTIVE\");",
+                  "});",
+                  "pm.environment.set(\"accountId\", jsonData.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"owner_name\": \"Postman Alice\",\n    \"currency\": \"USD\",\n    \"initial_deposit\": 5000.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrlAccount}}/accounts",
+              "host": ["{{baseUrlAccount}}"],
+              "path": ["accounts"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Fetch Account Details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Account ID matches requested ID\", function () {",
+                  "    pm.expect(jsonData.id).to.eql(pm.environment.get(\"accountId\"));",
+                  "    pm.expect(jsonData.owner_name).to.eql(\"Postman Alice\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlAccount}}/accounts/{{accountId}}",
+              "host": ["{{baseUrlAccount}}"],
+              "path": ["accounts", "{{accountId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Destination Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Destination account created successfully\", function () {",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData.balance).to.eql(1000);",
+                  "});",
+                  "pm.environment.set(\"accountId2\", jsonData.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"owner_name\": \"Postman Bob\",\n    \"currency\": \"USD\",\n    \"initial_deposit\": 1000.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrlAccount}}/accounts",
+              "host": ["{{baseUrlAccount}}"],
+              "path": ["accounts"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Transfer & Negative Cases",
+      "item": [
+        {
+          "name": "POST Create Transfer (Success)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {",
+                  "    var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);",
+                  "    return v.toString(16);",
+                  "});",
+                  "pm.environment.set(\"testIdempotencyKey\", \"key-\" + uuid);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Transfer completed successfully\", function () {",
+                  "    pm.expect(jsonData.status).to.eql(\"COMPLETED\");",
+                  "    pm.expect(jsonData.amount).to.eql(250);",
+                  "    pm.expect(jsonData.from_account_id).to.eql(pm.environment.get(\"accountId\"));",
+                  "    pm.expect(jsonData.to_account_id).to.eql(pm.environment.get(\"accountId2\"));",
+                  "});",
+                  "pm.environment.set(\"transferId\", jsonData.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"from_account_id\": \"{{accountId}}\",\n    \"to_account_id\": \"{{accountId2}}\",\n    \"amount\": 250.0,\n    \"idempotency_key\": \"{{testIdempotencyKey}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrlLedger}}/transfers",
+              "host": ["{{baseUrlLedger}}"],
+              "path": ["transfers"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Fetch Transfer Details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Transfer ID matches\", function () {",
+                  "    pm.expect(jsonData.id).to.eql(pm.environment.get(\"transferId\"));",
+                  "    pm.expect(jsonData.status).to.eql(\"COMPLETED\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlLedger}}/transfers/{{transferId}}",
+              "host": ["{{baseUrlLedger}}"],
+              "path": ["transfers", "{{transferId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Duplicate Transfer (Idempotency 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 409 Conflict\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Duplicate key detected with cached transfer\", function () {",
+                  "    pm.expect(jsonData.detail.message).to.include(\"Duplicate idempotency key\");",
+                  "    pm.expect(jsonData.detail.transfer.id).to.eql(pm.environment.get(\"transferId\"));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"from_account_id\": \"{{accountId}}\",\n    \"to_account_id\": \"{{accountId2}}\",\n    \"amount\": 250.0,\n    \"idempotency_key\": \"{{testIdempotencyKey}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrlLedger}}/transfers",
+              "host": ["{{baseUrlLedger}}"],
+              "path": ["transfers"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Transfer with Insufficient Funds (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Insufficient funds error returned\", function () {",
+                  "    pm.expect(jsonData.detail).to.include(\"Insufficient funds\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"from_account_id\": \"{{accountId}}\",\n    \"to_account_id\": \"{{accountId2}}\",\n    \"amount\": 99999999.0,\n    \"idempotency_key\": \"key-insufficient-{{$guid}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrlLedger}}/transfers",
+              "host": ["{{baseUrlLedger}}"],
+              "path": ["transfers"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Non-existent Account (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlAccount}}/accounts/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrlAccount}}"],
+              "path": ["accounts", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

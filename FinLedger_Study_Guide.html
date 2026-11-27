@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinLedger SDET Project Study Guide</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --bg-card-hover: #273549;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-purple: #c084fc;
+            --accent-amber: #fbbf24;
+            --accent-red: #f87171;
+            --border-color: #334155;
+            --code-bg: #090d16;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        #sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: block;
+            transition: all 0.2s;
+        }
+
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background-color: rgba(56, 189, 248, 0.1);
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .sidebar-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background-color: rgba(74, 222, 128, 0.15);
+            color: var(--accent-green);
+            float: right;
+        }
+
+        /* Main Content Container */
+        #main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 40px 60px;
+            max-width: 1200px;
+        }
+
+        /* Header Hero */
+        .hero {
+            margin-bottom: 48px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .badge-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-blue { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.3); }
+        .badge-green { background: rgba(74, 222, 128, 0.15); color: var(--accent-green); border: 1px solid rgba(74, 222, 128, 0.3); }
+        .badge-purple { background: rgba(192, 132, 252, 0.15); color: var(--accent-purple); border: 1px solid rgba(192, 132, 252, 0.3); }
+        .badge-amber { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.3); }
+
+        /* Content Sections */
+        section {
+            margin-bottom: 56px;
+            scroll-margin-top: 30px;
+        }
+
+        section h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        section h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--accent-blue);
+            margin: 24px 0 12px 0;
+        }
+
+        p, ul, ol {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            font-size: 1rem;
+        }
+
+        ul, ol {
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        strong {
+            color: var(--text-primary);
+        }
+
+        /* Grid Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            transition: transform 0.2s, background-color 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            background-color: var(--bg-card-hover);
+            border-color: var(--accent-blue);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Code Block Styling */
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 16px 0;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            background-color: rgba(51, 65, 85, 0.4);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--accent-blue);
+            font-size: 0.9em;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+
+        /* Comparison Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        th, td {
+            padding: 14px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: rgba(56, 189, 248, 0.08);
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Diagram Box */
+        .diagram-box {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+            color: #38bdf8;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin: 20px 0;
+        }
+
+        /* Collapsible FAQ */
+        details {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        summary {
+            padding: 16px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-primary);
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        summary:hover {
+            background-color: rgba(56, 189, 248, 0.05);
+            color: var(--accent-blue);
+        }
+
+        details[open] summary {
+            border-bottom: 1px solid var(--border-color);
+            color: var(--accent-blue);
+        }
+
+        .faq-content {
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Alert / Callout Boxes */
+        .alert {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 18px 0;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .alert-info { background: rgba(56, 189, 248, 0.1); border-left: 4px solid var(--accent-blue); color: #bae6fd; }
+        .alert-success { background: rgba(74, 222, 128, 0.1); border-left: 4px solid var(--accent-green); color: #bbf7d0; }
+        .alert-warning { background: rgba(251, 191, 36, 0.1); border-left: 4px solid var(--accent-amber); color: #fde68a; }
+
+        @media (max-width: 900px) {
+            #sidebar { display: none; }
+            #main-content { margin-left: 0; padding: 24px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar">
+        <div class="sidebar-brand">
+            <span>🏛️</span> FinLedger SDET
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="#overview">1. Executive Overview</a></li>
+            <li><a href="#architecture">2. Architecture & Flow</a></li>
+            <li><a href="#tech-stack">3. Software & Tech Stack</a></li>
+            <li><a href="#microservices">4. Microservices Design</a></li>
+            <li><a href="#java-suite">5. Java REST Assured Suite</a></li>
+            <li><a href="#python-suite">6. PyTest + SQL Suite</a></li>
+            <li><a href="#gatling">7. Gatling Load Simulation</a></li>
+            <li><a href="#postman">8. Postman / Newman Suite</a></li>
+            <li><a href="#sdet-concepts">9. Core FinTech SDET Concepts</a></li>
+            <li><a href="#ci-cd">10. CI/CD Quality Gate</a></li>
+            <li><a href="#interview">11. Interview Prep Checklist</a></li>
+            <li><a href="#cheat-sheet">12. Execution Cheat-Sheet</a></li>
+        </ul>
+        <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-color); font-size: 0.8rem; color: var(--text-secondary);">
+            <div>Status: <span style="color: var(--accent-green); font-weight: bold;">CI Passing 100%</span></div>
+            <div style="margin-top: 4px;">Repo: AmberVats/04-finledger-sdet</div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="main-content">
+
+        <!-- Hero Header -->
+        <header class="hero">
+            <h1>FinLedger Microservices QA & Load Engineering</h1>
+            <p>Complete Technical Study Guide & Architecture Reference for Enterprise Financial Software Testing</p>
+            <div class="badge-bar">
+                <span class="badge badge-blue">Java 17 & REST Assured</span>
+                <span class="badge badge-green">Python 3.11 & PyTest</span>
+                <span class="badge badge-purple">Gatling Java DSL</span>
+                <span class="badge badge-amber">PostgreSQL 16 ACID</span>
+                <span class="badge badge-blue">FastAPI Microservices</span>
+                <span class="badge badge-green">Docker Compose</span>
+                <span class="badge badge-purple">GitHub Actions CI/CD</span>
+            </div>
+        </header>
+
+        <!-- 1. Executive Overview -->
+        <section id="overview">
+            <h2>1. Executive Overview</h2>
+            <p>
+                <strong>FinLedger (`04-finledger-sdet`)</strong> is an enterprise-grade banking and financial ledger test automation and performance engineering suite. It was architected to mirror production systems at Tier-1 investment banks (such as Deutsche Bank, JPMorgan, and Barclays).
+            </p>
+            <div class="alert alert-info">
+                <div>
+                    <strong>🎯 Core Project Objective:</strong> To build a dual-microservice financial transaction ledger containerized with PostgreSQL, backed by a multi-layered quality engineering harness that tests <em>contracts, database invariants, double-entry reconciliation, concurrency atomicity,</em> and <em>high-concurrency load profiles</em>.
+                </div>
+            </div>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Dual-Language QA</span>
+                        <span class="card-icon">⚡</span>
+                    </div>
+                    <p>Features both <strong>Java (REST Assured + JUnit 5)</strong> for contract & integration testing and <strong>Python (PyTest + Psycopg2)</strong> for database-level invariant validation.</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Financial Invariants</span>
+                        <span class="card-icon">⚖️</span>
+                    </div>
+                    <p>Validates <strong>double-entry bookkeeping</strong> ($\sum \text{Assets} = \text{Const}$), enforcing that transfers never create or destroy funds, with atomic row-level rollback checks.</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Performance Engineering</span>
+                        <span class="card-icon">📈</span>
+                    </div>
+                    <p>Simulates real-world bank traffic with <strong>Gatling Java DSL</strong> (70% read queries, 30% financial transfers) validating strict p95 latency and availability SLAs.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Architecture & Flow -->
+        <section id="architecture">
+            <h2>2. System Architecture & Component Interaction</h2>
+            <p>The system decomposes banking operations into two discrete microservices backed by a central PostgreSQL relational database:</p>
+
+            <div class="diagram-box">
++--------------------------------------------------------------------------------------------------+
+|                                    TEST AUTOMATION & QA HARNESS                                  |
+|   [Java REST Assured]       [Python PyTest + SQL]       [Newman CLI]       [Gatling Load Engine] |
++-----------------------+--------------------+-------------------+---------------------+-----------+
+                        |                    |                   |                     |
+                        v                    |                   v                     v
++--------------------------------------------+--+     +--------------------------------------------+
+|             LEDGER SERVICE (Port: 8082)       |     |        ACCOUNT SERVICE (Port: 8081)        |
+|  - POST /transfers (Orchestration)            |     |  - POST /accounts (Lifecycle)              |
+|  - GET  /transfers/{id} (Audit & Status)      |     |  - GET  /accounts/{id} (Balance Query)     |
+|  - Idempotency Deduplication (409 Cache)      |     |  - POST /accounts/{id}/adjust (Debit/Credit|
++---------------------+-------------------------+     +--------------------+-----------------------+
+                      |               ^                                    |
+                      | HTTP Debit    | HTTP 200 OK                        |
+                      +---------------+                                    |
+                      |                                                    |
+                      +-------------------+            +-------------------+
+                                          |            |
+                                          v            v
+                               +-----------------------------------+
+                               |     POSTGRESQL 16 (Port: 5432)    |
+                               |  - accounts table (Balances)      |
+                               |  - transactions table (Ledger)    |
+                               |  - audit_log table (Event Store)  |
+                               +-----------------------------------+</div>
+
+            <h3>Transfer Execution Sequence (The Money Flow):</h3>
+            <ol>
+                <li><strong>Client Request:</strong> Client invokes <code>POST /transfers</code> with source account, destination account, amount, and an <code>idempotency_key</code>.</li>
+                <li><strong>Idempotency Verification:</strong> The Ledger Service inspects <code>transactions</code> for an existing <code>idempotency_key</code>. If found, it immediately responds with <code>409 Conflict</code> alongside cached payload data, preventing double-debits.</li>
+                <li><strong>Entity Verification:</strong> The Ledger Service calls <code>GET /accounts/{id}</code> for both accounts via the Account Service, validating that both accounts exist, match currency, and are not <code>FROZEN</code>.</li>
+                <li><strong>Source Debit:</strong> Calls <code>POST /accounts/{id}/adjust</code> with <code>-amount</code>. The Account Service uses <code>SELECT ... FOR UPDATE</code> to lock the row and checks for sufficient funds.</li>
+                <li><strong>Destination Credit:</strong> Calls <code>POST /accounts/{id}/adjust</code> with <code>+amount</code>. If this fails, the debit is immediately reversed (compensating transaction).</li>
+                <li><strong>Ledger Persistence:</strong> Writes an immutable record to <code>transactions</code> and an entry to <code>audit_log</code> inside an ACID transaction block.</li>
+            </ol>
+        </section>
+
+        <!-- 3. Software & Tech Stack -->
+        <section id="tech-stack">
+            <h2>3. Complete Software & Tooling Stack</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Technology</th>
+                        <th>Version</th>
+                        <th>Role in Project</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Backend Framework</strong></td>
+                        <td>FastAPI / Starlette</td>
+                        <td>0.104.1</td>
+                        <td>Microservices routing, dependency injection, and schema validation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ASGI Server</strong></td>
+                        <td>Uvicorn</td>
+                        <td>0.24.0</td>
+                        <td>Asynchronous high-performance HTTP server running microservices</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Validation</strong></td>
+                        <td>Pydantic v2</td>
+                        <td>2.5.2</td>
+                        <td>Strong request/response data typing and field constraint enforcement</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Database</strong></td>
+                        <td>PostgreSQL</td>
+                        <td>16 (Alpine)</td>
+                        <td>ACID relational database with UUID keys and check constraints</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Database Driver (Python)</strong></td>
+                        <td>Psycopg2-binary</td>
+                        <td>2.9.9</td>
+                        <td>Direct SQL querying, connection pools, and cursor-level assertions</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Java Testing</strong></td>
+                        <td>REST Assured</td>
+                        <td>5.4.0</td>
+                        <td>Fluent API contract testing, header assertions, and schema validation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Test Runner (Java)</strong></td>
+                        <td>JUnit 5 (Jupiter)</td>
+                        <td>5.10.1</td>
+                        <td>Parameterized execution, lifecycles (<code>@BeforeAll</code>, <code>@BeforeEach</code>)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Schema Validation</strong></td>
+                        <td>json-schema-validator</td>
+                        <td>5.4.0</td>
+                        <td>Draft-04 / Draft-07 JSON schema compliance validation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Performance Engine</strong></td>
+                        <td>Gatling Java DSL</td>
+                        <td>3.10.3</td>
+                        <td>High-throughput non-blocking HTTP load injection & percentile metrics</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Python Testing</strong></td>
+                        <td>PyTest & PyTest-HTML</td>
+                        <td>7.4.3 / 4.1.1</td>
+                        <td>E2E persistence, parameterized boundaries, and visual test report generation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CLI API Testing</strong></td>
+                        <td>Postman & Newman CLI</td>
+                        <td>v2.1 / Node 20</td>
+                        <td>Command-line collection automation with dynamic environment chaining</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Containerization</strong></td>
+                        <td>Docker & Docker Compose</td>
+                        <td>v29 / v5.3</td>
+                        <td>Isolated container runtime with health checks and volume isolation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CI/CD Engine</strong></td>
+                        <td>GitHub Actions</td>
+                        <td>v4</td>
+                        <td>Automated release quality gate running on <code>ubuntu-latest</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 4. Microservices Design -->
+        <section id="microservices">
+            <h2>4. Microservices Deep Dive</h2>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Account Service (Port 8081)</span>
+                        <span class="card-icon">💳</span>
+                    </div>
+                    <p><strong>Responsibilities:</strong> Account creation, balance queries, and atomic adjustments.</p>
+                    <ul>
+                        <li><code>POST /accounts</code>: Creates account with owner name, currency, initial deposit (validates $\ge 0$).</li>
+                        <li><code>GET /accounts/{id}</code>: Retrieves balance, owner, status (<code>ACTIVE</code>, <code>FROZEN</code>, <code>CLOSED</code>).</li>
+                        <li><code>POST /accounts/{id}/adjust</code>: Internal endpoint called by ledger service. Performs row-level locking (<code>SELECT ... FOR UPDATE</code>) to guarantee concurrency safety.</li>
+                        <li><code>GET /health</code>: Database probe and service health check.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Ledger Service (Port 8082)</span>
+                        <span class="card-icon">📒</span>
+                    </div>
+                    <p><strong>Responsibilities:</strong> Financial transfer orchestration, idempotency checking, and audit records.</p>
+                    <ul>
+                        <li><code>POST /transfers</code>: Validates idempotency key, verifies source/destination accounts, ensures currency match, coordinates debit/credit steps, and records transaction.</li>
+                        <li><code>GET /transfers/{id}</code>: Queries transaction audit details and final status.</li>
+                        <li><code>GET /health</code>: Healthcheck probing both local PostgreSQL and downstream Account Service.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Database Schema Definition (`db/init.sql`):</h3>
+            <pre><code>-- Accounts table
+CREATE TABLE IF NOT EXISTS accounts (
+    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    owner_name      VARCHAR(255) NOT NULL,
+    currency        VARCHAR(3) NOT NULL DEFAULT 'USD',
+    balance         NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    status          VARCHAR(20) NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'FROZEN', 'CLOSED')),
+    created_at      TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+-- Transactions table
+CREATE TABLE IF NOT EXISTS transactions (
+    id                  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    from_account_id     UUID NOT NULL REFERENCES accounts(id),
+    to_account_id       UUID NOT NULL REFERENCES accounts(id),
+    amount              NUMERIC(15, 2) NOT NULL CHECK (amount > 0),
+    idempotency_key     VARCHAR(255) NOT NULL UNIQUE,
+    status              VARCHAR(20) NOT NULL DEFAULT 'COMPLETED' CHECK (status IN ('PENDING', 'COMPLETED', 'FAILED', 'REVERSED')),
+    created_at          TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+-- Audit Log table
+CREATE TABLE IF NOT EXISTS audit_log (
+    id              BIGSERIAL PRIMARY KEY,
+    entity_type     VARCHAR(50) NOT NULL,
+    entity_id       UUID NOT NULL,
+    action          VARCHAR(50) NOT NULL,
+    details         JSONB,
+    created_at      TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);</code></pre>
+        </section>
+
+        <!-- 5. Java REST Assured Suite -->
+        <section id="java-suite">
+            <h2>5. Java 17 + REST Assured Test Suite</h2>
+            <p>
+                Located in <code>tests-java-restassured/</code>. Executes via Maven Surefire plugin. Focuses on contract verification, schema enforcement, service-to-service flows, and negative error matrices.
+            </p>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-title">AccountServiceTest.java (11 Tests)</div>
+                    <ul>
+                        <li>Valid account creation returns <code>201</code> and adheres to <code>account-schema.json</code>.</li>
+                        <li>Account retrieval returns <code>200</code> with exact UUID and owner match.</li>
+                        <li>Non-existent account ID returns <code>404 Not Found</code>.</li>
+                        <li>Invalid UUID format returns <code>400 Bad Request</code>.</li>
+                        <li>Negative initial deposit or unsupported currency (e.g., <code>XYZ</code>) returns <code>400/422</code>.</li>
+                        <li>Header validation ensures <code>Content-Type: application/json</code>.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-title">TransferServiceTest.java (15 Tests)</div>
+                    <ul>
+                        <li>Valid transfer returns <code>201</code> and adheres to <code>transfer-schema.json</code>.</li>
+                        <li>Service-to-service validation: asserts source debited and destination credited.</li>
+                        <li><strong>Idempotency:</strong> Replaying identical key returns <code>409 Conflict</code>; funds are debited only once.</li>
+                        <li>Insufficient funds returns <code>422</code>; source balance remains unchanged.</li>
+                        <li>Frozen account operations return <code>403 Forbidden</code>.</li>
+                        <li>Malformed JSON or missing fields return <code>400/422</code>.</li>
+                        <li>Same-account transfer (from == to) returns <code>400/422</code>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Key Code Snippet — Schema & Idempotency Testing:</h3>
+            <pre><code>// Validating JSON Schema and Response Contract
+given()
+    .baseUri(LEDGER_SERVICE_URL)
+    .contentType(ContentType.JSON)
+    .body(transferPayload)
+.when()
+    .post("/transfers")
+.then()
+    .statusCode(201)
+    .body(matchesJsonSchemaInClasspath("transfer-schema.json"))
+    .body("amount", closeTo(100.0, 0.01))
+    .body("status", equalTo("COMPLETED"));
+
+// Enforcing Idempotency Safety
+given().baseUri(LEDGER_SERVICE_URL).contentType(ContentType.JSON).body(payload).post("/transfers");
+// Duplicate attempt with identical idempotency_key must return 409 Conflict
+given().baseUri(LEDGER_SERVICE_URL).contentType(ContentType.JSON).body(payload)
+    .when().post("/transfers")
+    .then().statusCode(409);</code></pre>
+        </section>
+
+        <!-- 6. PyTest + SQL Suite -->
+        <section id="python-suite">
+            <h2>6. Python 3.11 + PyTest + SQL Verification Suite</h2>
+            <p>
+                Located in <code>tests-python-pytest/</code>. Focuses on data integrity, state verification, accounting invariants, and atomicity directly against PostgreSQL via <code>psycopg2</code>.
+            </p>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-title">1. E2E Persistence Check</div>
+                    <p>Calls <code>POST /transfers</code> via HTTP client, then opens a direct PostgreSQL cursor to assert that exact fields exist in the <code>transactions</code> and <code>audit_log</code> tables.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">2. Double-Entry Reconciliation</div>
+                    <p>Executes a batch of 5 transfers across 4 accounts. Executes <code>SELECT SUM(balance) FROM accounts</code> before and after to mathematically prove zero money creation or loss.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">3. Rollback & Atomicity</div>
+                    <p>Triggers failing transfers (non-existent destination, frozen account, insufficient funds). Asserts via SQL that no partial debit occurred and no orphan transaction row was created.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">4. Parametrized Boundaries</div>
+                    <p>Uses <code>@pytest.mark.parametrize</code> to validate decimal precision (0.01 cents to 10,000.00), currency mismatches (USD vs EUR), and invalid inputs.</p>
+                </div>
+            </div>
+
+            <h3>Key Code Snippet — Double-Entry Invariant Assertion:</h3>
+            <pre><code>def test_total_balance_invariant_after_batch_transfers(api_client, create_account, db_connection, ledger_service_url):
+    # Setup accounts: total initial system balance = 20,000.00
+    accounts = [create_account("A", "USD", 10000.0), create_account("B", "USD", 5000.0), ...]
+    initial_total = 20000.00
+
+    # Execute batch of transfers
+    for from_id, to_id, amount in transfers:
+        api_client.post(f"{ledger_service_url}/transfers", json={...})
+
+    # Assert invariant: Total system balance must remain strictly invariant
+    cur = db_connection.cursor()
+    cur.execute("SELECT SUM(balance) FROM accounts WHERE id IN (%s, %s, %s, %s)", account_ids)
+    final_total = float(cur.fetchone()[0])
+    
+    assert final_total == pytest.approx(initial_total, abs=0.01), \
+        "Invariant violated: Money was created or destroyed!"</code></pre>
+        </section>
+
+        <!-- 7. Gatling Load Simulation -->
+        <section id="gatling">
+            <h2>7. Gatling Performance & Load Testing</h2>
+            <p>
+                Located in <code>tests-java-restassured/src/test/java/perf/TransferLoadSimulation.java</code>. Written using the modern <strong>Gatling Java DSL</strong>, compiled and executed via <code>gatling-maven-plugin</code>.
+            </p>
+
+            <div class="alert alert-success">
+                <div>
+                    <strong>📊 Realistic Banking Load Profile:</strong>
+                    <ul>
+                        <li><strong>Read Traffic (70%):</strong> High-frequency balance inquiries (<code>GET /accounts/{id}</code>) driven by round-robin account feeders.</li>
+                        <li><strong>Write Traffic (30%):</strong> Financial transfers (<code>POST /transfers</code>) with dynamically generated UUID idempotency keys to reflect non-cached live transactions.</li>
+                        <li><strong>Load Injection Curve:</strong> Ramps users from 1 to 50 concurrent users/sec.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Performance SLAs & Assertions:</h3>
+            <pre><code>// Gatling Java DSL Assertions
+setUp(
+    getAccountScenario.injectOpen(rampUsersPerSec(1).to(readUsers).during(Duration.ofSeconds(duration))),
+    createTransferScenario.injectOpen(rampUsersPerSec(1).to(writeUsers).during(Duration.ofSeconds(duration)))
+)
+.protocols(httpProtocol)
+.assertions(
+    global().responseTime().percentile3().lt(300),   // p95 latency must be strictly under 300ms
+    global().successfulRequests().percent().gt(99.0) // Success rate must exceed 99%
+);</code></pre>
+        </section>
+
+        <!-- 8. Postman / Newman Suite -->
+        <section id="postman">
+            <h2>8. Postman / Newman Automated Collection</h2>
+            <p>
+                Stored in <code>postman/FinLedger.postman_collection.json</code> and executed in headless CI environments using <strong>Newman CLI</strong>.
+            </p>
+            <ul>
+                <li><strong>Dynamic Chaining:</strong> The collection creates Account 1, extracts <code>response.id</code> into <code>{{accountId}}</code>, creates Account 2, saves <code>{{accountId2}}</code>, and executes transfers between them.</li>
+                <li><strong>Pre-Request Scripts:</strong> Dynamically generates RFC-4122 compliant UUIDs for each transfer's <code>idempotency_key</code>:
+                    <pre><code>var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+});
+pm.environment.set("testIdempotencyKey", "key-" + uuid);</code></pre>
+                </li>
+                <li><strong>Command-Line Execution:</strong>
+                    <pre><code>npx newman run postman/FinLedger.postman_collection.json -e postman/local.postman_environment.json</code></pre>
+                </li>
+            </ul>
+        </section>
+
+        <!-- 9. Core FinTech SDET Concepts -->
+        <section id="sdet-concepts">
+            <h2>9. Core Financial SDET Concepts Explained</h2>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-title">1. Idempotency in Payment Systems</div>
+                    <p>In distributed financial architectures, network timeouts can cause clients to retry requests. If a debit request is retried without idempotency, the customer is billed twice. By indexing <code>idempotency_key</code> uniquely, any duplicate submission returns the original cached response with <code>409 Conflict</code>.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">2. Double-Entry Bookkeeping Invariant</div>
+                    <p>Every transaction consists of an equal and opposite entry: Debit account A, Credit account B. Across any series of transfers, the global sum of all balances in the system must remain strictly unchanged: $\sum \Delta \text{Balance} = 0$.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">3. Concurrency & Row-Level Locking</div>
+                    <p>If two transfers attempt to debit the same account at the exact same millisecond, a standard read-then-write creates a race condition ("lost update"). By executing <code>SELECT ... FOR UPDATE</code>, PostgreSQL locks the specific account row until the transaction commits.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">4. Compensating Transactions (Saga Pattern)</div>
+                    <p>If the source account is successfully debited, but the destination credit fails (e.g. downstream timeout), an immediate compensating adjustment credits the source account back, leaving zero balance leakage.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. CI/CD Quality Gate -->
+        <section id="ci-cd">
+            <h2>10. CI/CD Quality Gate Workflow</h2>
+            <p>
+                Located in <code>.github/workflows/ci.yml</code>. Runs on every commit and pull request to enforce quality before release:
+            </p>
+            <ol>
+                <li><strong>Spin up Docker containers:</strong> Launches PostgreSQL, <code>account-service</code>, and <code>ledger-service</code>.</li>
+                <li><strong>Health Check Polling:</strong> Probes both HTTP endpoints until <code>200 UP</code> status is returned.</li>
+                <li><strong>Execute Java REST Assured Suite:</strong> Runs 26 contract, schema, and error scenarios.</li>
+                <li><strong>Execute Python PyTest Suite:</strong> Runs SQL persistence, reconciliation, and boundary tests.</li>
+                <li><strong>Execute Newman Collection:</strong> Runs the Postman collection via CLI.</li>
+                <li><strong>Execute Gatling Load Profile:</strong> Injects high-concurrency traffic and validates p95 latency & SLA thresholds.</li>
+                <li><strong>Publish Test Artifacts:</strong> Archives Surefire reports, PyTest HTML, and Gatling graphs as GitHub Actions artifacts.</li>
+                <li><strong>Container Teardown:</strong> Shuts down containers and purges volumes cleanly.</li>
+            </ol>
+        </section>
+
+        <!-- 11. Interview Prep Checklist -->
+        <section id="interview">
+            <h2>11. Interview Preparation Checklist</h2>
+
+            <details>
+                <summary>Q1: Why did you test idempotency at both the API and database levels?</summary>
+                <div class="faq-content">
+                    Testing at the API level confirms that the client receives the proper HTTP response code (<code>409 Conflict</code> or cached <code>201</code>) and that duplicate requests don't trigger redundant processing. Testing at the database layer (via SQL) guarantees that only a single transaction row exists in <code>transactions</code> and that the source account's balance was debited exactly once, confirming that no partial state was committed.
+                </div>
+            </details>
+
+            <details>
+                <summary>Q2: How do you handle schema validation in REST Assured?</summary>
+                <div class="faq-content">
+                    We use the <code>io.rest-assured:json-schema-validator</code> module along with JSON Schema definitions (Draft-04/07) located in <code>src/test/resources/</code>. By calling <code>.body(matchesJsonSchemaInClasspath("transfer-schema.json"))</code>, REST Assured validates all property types, required keys, UUID patterns, and constraints prior to field-level Hamcrest assertions.
+                </div>
+            </details>
+
+            <details>
+                <summary>Q3: Explain how you automated double-entry reconciliation in PyTest.</summary>
+                <div class="faq-content">
+                    We implemented an accounting invariant test in <code>test_double_entry_reconciliation.py</code>. We query the initial sum of balances across a group of accounts using <code>SELECT SUM(balance) FROM accounts WHERE id IN (...)</code>. After executing multiple interconnected transfers via the API, we re-run the sum query and assert that <code>final_sum == pytest.approx(initial_sum)</code>. We also assert that <code>SUM(debits) == SUM(credits)</code> across the <code>transactions</code> table.
+                </div>
+            </details>
+
+            <details>
+                <summary>Q4: What is the difference between p95/p99 latency and average latency in Gatling?</summary>
+                <div class="faq-content">
+                    Average latency can hide micro-outages, garbage collection pauses, and tail latency outliers. In financial trading and payment processing, tail latency is critical: if 95% of users experience 50ms response times, but 5% wait 5 seconds due to database lock contention, the average might look acceptable (~300ms), but 1 out of 20 customer transactions is degraded. That is why we set strict SLA assertions on <code>percentile3()</code> (p95 &lt; 300ms) rather than mean response time.
+                </div>
+            </details>
+
+            <details>
+                <summary>Q5: How does your GitHub Actions workflow act as a release quality gate?</summary>
+                <div class="faq-content">
+                    The CI workflow is configured with <code>continue-on-error: false</code> across all test phases. If any API contract breaks, any SQL reconciliation fails, any Postman test errors, or Gatling's p95 latency exceeds 300ms, the entire pipeline fails immediately, blocking pull request merges. Artifacts (reports) are captured for post-mortem analysis.
+                </div>
+            </details>
+        </section>
+
+        <!-- 12. Execution Cheat-Sheet -->
+        <section id="cheat-sheet">
+            <h2>12. Execution Quick Reference Cheat-Sheet</h2>
+
+            <h3>1. Local Docker Setup:</h3>
+            <pre><code># Start all microservices and database
+docker compose up -d --build
+
+# Verify container health
+docker compose ps
+curl http://localhost:8081/health
+curl http://localhost:8082/health
+
+# Stop and purge containers
+docker compose down -v</code></pre>
+
+            <h3>2. Run Java REST Assured Suite:</h3>
+            <pre><code>cd tests-java-restassured
+mvn clean test</code></pre>
+
+            <h3>3. Run Python PyTest + SQL Suite:</h3>
+            <pre><code>cd tests-python-pytest
+pip install -r requirements.txt
+pytest -v --html=report.html --self-contained-html</code></pre>
+
+            <h3>4. Run Newman CLI Collection:</h3>
+            <pre><code>npx newman run postman/FinLedger.postman_collection.json -e postman/local.postman_environment.json</code></pre>
+
+            <h3>5. Run Gatling Performance Simulation:</h3>
+            <pre><code>cd tests-java-restassured
+mvn gatling:test -Dgatling.simulationClass=perf.TransferLoadSimulation</code></pre>
+        </section>
+
+    </main>
+
+    <script>
+        // Smooth scroll spy for active navigation item
+        const links = document.querySelectorAll('.sidebar-nav a');
+        window.addEventListener('scroll', () => {
+            let fromTop = window.scrollY + 100;
+            links.forEach(link => {
+                let section = document.querySelector(link.hash);
+                if (
+                    section.offsetTop <= fromTop &&
+                    section.offsetTop + section.offsetHeight > fromTop
+                ) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

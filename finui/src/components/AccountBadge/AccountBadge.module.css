@@ -1,0 +1,65 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--fin-font-family, sans-serif);
+  font-weight: var(--fin-font-weight-medium, 500);
+  border-radius: var(--fin-radius-full, 9999px);
+  border: 1px solid transparent;
+  user-select: none;
+  width: fit-content;
+}
+
+.sm {
+  padding: 0.125rem 0.5rem;
+  font-size: var(--fin-font-size-xs, 0.75rem);
+  gap: 0.25rem;
+  line-height: 1.25;
+}
+
+.md {
+  padding: 0.25rem 0.625rem;
+  font-size: var(--fin-font-size-sm, 0.875rem);
+  gap: 0.375rem;
+  line-height: 1.4;
+}
+
+.icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Status variants */
+.active {
+  background-color: var(--fin-color-success-bg, #e6f4ea);
+  color: var(--fin-color-success-contrast, #064e26);
+  border-color: var(--fin-color-success-border, #a8dab5);
+}
+
+.frozen {
+  background-color: var(--fin-color-danger-bg, #fce8e6);
+  color: var(--fin-color-danger-contrast, #7a1210);
+  border-color: var(--fin-color-danger-border, #f6aea9);
+}
+
+.pending {
+  background-color: var(--fin-color-warning-bg, #fef7e0);
+  color: var(--fin-color-warning-contrast, #6e3900);
+  border-color: var(--fin-color-warning-border, #fed382);
+}
+
+.failed {
+  background-color: var(--fin-color-danger-bg, #fce8e6);
+  color: var(--fin-color-danger-contrast, #7a1210);
+  border-color: var(--fin-color-danger-border, #f6aea9);
+}
+
+.closed {
+  background-color: var(--fin-color-neutral-bg, #f1f3f4);
+  color: var(--fin-color-neutral-contrast, #3c4043);
+  border-color: var(--fin-color-neutral-border, #dadce0);
+}
+
+.label {
+  white-space: nowrap;
+}

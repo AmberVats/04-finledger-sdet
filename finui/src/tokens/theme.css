@@ -1,0 +1,104 @@
+/**
+ * FinUI Banking Design Tokens
+ * WCAG 2.1 AA Compliant palette and typography for financial interfaces
+ */
+
+:root {
+  /* Brand & Primary Palette (FinTech Navy / Deep Blue) */
+  --fin-color-primary: #002d72;
+  --fin-color-primary-hover: #001f52;
+  --fin-color-primary-active: #001438;
+  --fin-color-primary-contrast: #ffffff;
+  --fin-color-primary-light: #e8f0fe;
+
+  /* Secondary & Neutral Palette */
+  --fin-color-secondary: #4a5568;
+  --fin-color-secondary-hover: #2d3748;
+  --fin-color-secondary-contrast: #ffffff;
+  --fin-color-secondary-light: #edf2f7;
+
+  /* Semantic Banking Statuses */
+  /* Active / Success */
+  --fin-color-success: #0b7c3e;
+  --fin-color-success-bg: #e6f4ea;
+  --fin-color-success-border: #a8dab5;
+  --fin-color-success-contrast: #064e26;
+
+  /* Warning / Pending */
+  --fin-color-warning: #b05a00;
+  --fin-color-warning-bg: #fef7e0;
+  --fin-color-warning-border: #fed382;
+  --fin-color-warning-contrast: #6e3900;
+
+  /* Danger / Failed / Frozen */
+  --fin-color-danger: #c5221f;
+  --fin-color-danger-hover: #a11a17;
+  --fin-color-danger-bg: #fce8e6;
+  --fin-color-danger-border: #f6aea9;
+  --fin-color-danger-contrast: #7a1210;
+
+  /* Neutral / Closed / Inactive */
+  --fin-color-neutral: #5f6368;
+  --fin-color-neutral-bg: #f1f3f4;
+  --fin-color-neutral-border: #dadce0;
+  --fin-color-neutral-contrast: #3c4043;
+
+  /* Surfaces & Backgrounds */
+  --fin-bg-canvas: #f8fafc;
+  --fin-bg-surface: #ffffff;
+  --fin-bg-subtle: #f1f5f9;
+  --fin-border-color: #cbd5e1;
+  --fin-border-color-subtle: #e2e8f0;
+
+  /* Typography */
+  --fin-text-primary: #0f172a;
+  --fin-text-secondary: #475569;
+  --fin-text-muted: #64748b;
+  --fin-text-inverse: #ffffff;
+
+  --fin-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fin-font-family-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+
+  --fin-font-size-xs: 0.75rem;    /* 12px */
+  --fin-font-size-sm: 0.875rem;   /* 14px */
+  --fin-font-size-md: 1rem;       /* 16px */
+  --fin-font-size-lg: 1.125rem;   /* 18px */
+  --fin-font-size-xl: 1.25rem;    /* 20px */
+  --fin-font-size-2xl: 1.5rem;    /* 24px */
+
+  --fin-font-weight-regular: 400;
+  --fin-font-weight-medium: 500;
+  --fin-font-weight-semibold: 600;
+  --fin-font-weight-bold: 700;
+
+  /* Spacing */
+  --fin-space-1: 0.25rem; /* 4px */
+  --fin-space-2: 0.5rem;  /* 8px */
+  --fin-space-3: 0.75rem; /* 12px */
+  --fin-space-4: 1rem;    /* 16px */
+  --fin-space-5: 1.25rem; /* 20px */
+  --fin-space-6: 1.5rem;  /* 24px */
+  --fin-space-8: 2rem;    /* 32px */
+
+  /* Borders & Radius */
+  --fin-radius-sm: 4px;
+  --fin-radius-md: 6px;
+  --fin-radius-lg: 8px;
+  --fin-radius-full: 9999px;
+
+  /* Focus & Accessibility (WCAG 2.1 AA Compliant Focus Indicators) */
+  --fin-focus-ring-color: #0056b3;
+  --fin-focus-ring-width: 2px;
+  --fin-focus-ring-offset: 2px;
+  --fin-focus-ring: 0 0 0 var(--fin-focus-ring-offset) #ffffff, 0 0 0 calc(var(--fin-focus-ring-offset) + var(--fin-focus-ring-width)) var(--fin-focus-ring-color);
+
+  /* Elevation / Shadows */
+  --fin-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --fin-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --fin-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --fin-shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+  /* Transitions */
+  --fin-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --fin-transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}

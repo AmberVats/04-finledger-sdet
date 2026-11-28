@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+storybook-static/
+
+# Test coverage and reports
+coverage/
+playwright-report/
+test-results/
+
+# Environment and logs
+*.log
+.DS_Store
+.env
+.env.local

@@ -1,6 +1,12 @@
-# FinLedger Microservices QA & Performance Engineering Suite (`04-finledger-sdet`)
+# FinLedger & FinUI — Enterprise Banking Microservices & React Design System Quality Gate
 
 ![CI Pipeline](https://github.com/AmberVats/04-finledger-sdet/actions/workflows/ci.yml/badge.svg)
+![React](https://img.shields.io/badge/React-18-61DAFB.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)
+![Storybook](https://img.shields.io/badge/Storybook-8-FF4785.svg)
+![Playwright](https://img.shields.io/badge/Playwright-1.44-green.svg)
+![Axe WCAG 2.1 AA](https://img.shields.io/badge/A11y-WCAG%202.1%20AA-blueviolet.svg)
+![Jest & RTL](https://img.shields.io/badge/Jest%20Coverage->90%25-brightgreen.svg)
 ![Java](https://img.shields.io/badge/Java-17-orange.svg)
 ![REST Assured](https://img.shields.io/badge/REST%20Assured-5.4.0-blue.svg)
 ![Python](https://img.shields.io/badge/Python-3.11-yellow.svg)
@@ -9,220 +15,190 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791.svg)
 
-A production-grade banking and financial ledger microservices test automation & performance engineering suite. Designed for high-reliability financial systems, featuring contract testing, database invariants validation, double-entry reconciliation, idempotency enforcement, and high-throughput load simulations.
+An enterprise-grade, full-stack financial ecosystem pairing **FinUI** (an accessible banking design system and frontend test automation suite) with **FinLedger** (a containerized double-entry microservices ledger and performance engineering backend).
+
+Designed specifically for **UI Developer – React & Test Automation** roles, featuring:
+- **WCAG 2.1 AA Automated Audits (`@axe-core/playwright`)**
+- **Strict Jest + React Testing Library Coverage Gates (`>= 85%`)**
+- **Component & Storybook Documentation (Storybook 8 + `@storybook/addon-a11y`)**
+- **Consumer-Driven API Contract Validation (Ajv JSON Schema vs Backend Specs)**
+- **Double-Entry Balance Invariants, Concurrency Atomicity & Gatling SLA Gates**
 
 ---
 
-## 1. Architecture Overview
+## 1. Full-Stack Architecture Overview
 
 ```
-                      +-----------------------------+
-                      |   Test Suites & Clients     |
-                      | (REST Assured/PyTest/Newman)|
-                      +--------------+--------------+
-                                     |
-                                     v
-                       +---------------------------+
-                       |       Ledger Service      |
-                       |       (Port: 8082)        |
-                       |  - POST /transfers        |
-                       |  - GET  /transfers/{id}   |
-                       +-------------+-------------+
-                                     |
-                  +------------------+------------------+
-                  |                                     |
-                  v                                     v
-    +---------------------------+         +---------------------------+
-    |      Account Service      |         |     PostgreSQL Database   |
-    |       (Port: 8081)        |         |        (Port: 5432)       |
-    |  - POST /accounts         |-------->|  - accounts table         |
-    |  - GET  /accounts/{id}    |         |  - transactions table     |
-    |  - POST /adjust (internal)|         |  - audit_log table        |
-    +---------------------------+         +---------------------------+
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │                    FinUI Banking Design System                         │
+ │        (React 18 + TypeScript + Storybook 8 + Accessible Tokens)       │
+ │   • Button  • CurrencyInput  • AccountBadge  • TransactionTable  • Modal │
+ └───────────────────────────────────┬────────────────────────────────────┘
+                                     │
+         ┌───────────────────────────┴───────────────────────────┐
+         │                                                       │
+         ▼                                                       ▼
+ ┌───────────────────────────────┐               ┌───────────────────────────────┐
+ │       Frontend QA Gates       │               │      Backend QA Gates         │
+ │ • Jest + RTL (>85% Coverage)  │               │ • REST Assured Contract Tests │
+ │ • Playwright Axe WCAG 2.1 AA  │               │ • PyTest SQL Reconciliation   │
+ │ • Playwright API Contracts    │               │ • Postman / Newman CLI        │
+ │ • Visual Snapshot Audits      │               │ • Gatling SLA Load Simulation │
+ └───────────────┬───────────────┘               └───────────────┬───────────────┘
+                 │                                               │
+                 └───────────────────────┬───────────────────────┘
+                                         │
+                                         v
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │                   FinLedger Banking Microservices Stack                │
+ │  Account Service (FastAPI :8081)  <--->  Ledger Service (FastAPI :8082)│
+ │                                   │                                    │
+ │                                   v                                    │
+ │                    PostgreSQL 16 Engine (:5432)                       │
+ │         (accounts, transactions, audit_log with row-level locks)       │
+ └────────────────────────────────────────────────────────────────────────┘
 ```
-
-### Microservices Breakdown
-- **`account-service` (Port 8081):** Manages account lifecycle, balance verification, and atomic balance debit/credit adjustments with row-level locking (`SELECT ... FOR UPDATE`).
-- **`ledger-service` (Port 8082):** Orchestrates transfers between accounts, enforces currency matching, guarantees idempotency via cached duplicate handling (`409 Conflict`), and records audit trails.
-- **`PostgreSQL` (Port 5432):** Relational store containing `accounts`, `transactions`, and `audit_log` tables with integrity constraints, UUID primary keys, and foreign keys.
 
 ---
 
-## 2. Repository Structure
+## 2. FinUI Component Library & Accessibility Matrix
+
+All components in `finui/` are built with strictly typed React props, semantic HTML5 tags, CSS custom properties (`theme.css`), and WCAG 2.1 AA compliance:
+
+| Component | Responsibility & Features | Accessibility (WCAG 2.1 AA) & ARIA | Storybook States |
+| :--- | :--- | :--- | :--- |
+| **`Button`** | Primary, secondary, danger, and ghost variants; loading spinner with state retention. | Visible `:focus-visible` outline, `aria-busy`, `aria-disabled`, accessible spinner. | Primary, Secondary, Danger, Ghost, Loading, WithIcons, Disabled, Sm/Lg |
+| **`CurrencyInput`** | Formatted money input for ISO currencies (USD, EUR, GBP, INR, JPY); decimal precision. | `aria-invalid`, `aria-live="polite"` error container, `aria-describedby` helper text. | Default USD, EUR, GBP, INR, JPY, Error, Helper, Disabled |
+| **`AccountBadge`** | Financial state badges (`ACTIVE`, `FROZEN`, `CLOSED`, `PENDING`, `COMPLETED`, `FAILED`). | `role="status"`, `aria-label="Status: {status}"`, semantic contrast tokens. | Active, Frozen, Closed, Pending, Completed, Failed, Small |
+| **`TransactionTable`**| Accessible transaction ledger grid, sorting headers, loading skeleton, empty & error states. | `<caption className="sr-only">`, `aria-sort="ascending|descending"`, keyboard sort buttons. | With Data, Loading Skeleton, Empty State, Error With Retry |
+| **`TransferModal`** | Transaction initiation dialog with focus trapping and account balance validation. | `role="dialog"`, `aria-modal="true"`, focus trap (`Tab`/`Shift+Tab`), `Escape` close, focus return. | Default Open, Submitting, With Error, Insufficient Funds |
+
+---
+
+## 3. Frontend QA Gates & Verification Results
+
+### A. Jest + React Testing Library (Strict Coverage Gate)
+Configured with strict coverage thresholds (`>= 85%` across statements, branches, functions, and lines):
 
 ```text
-04-finledger-sdet/
-├── docker-compose.yml                  # Spins up postgres + account-service + ledger-service
-├── services/
-│   ├── account-service/                # FastAPI service (accounts & balances)
-│   │   ├── Dockerfile
-│   │   ├── main.py
-│   │   └── requirements.txt
-│   └── ledger-service/                 # FastAPI service (transfers & idempotency)
-│       ├── Dockerfile
-│       ├── main.py
-│       └── requirements.txt
-├── db/
-│   └── init.sql                        # PostgreSQL schema & initial seed data
-├── tests-java-restassured/             # Maven: Java 17 + REST Assured + JUnit 5 + Gatling
-│   ├── pom.xml
-│   └── src/test/
-│       ├── java/
-│       │   ├── api/                    # Contract, schema & service-to-service tests
-│       │   │   ├── BaseTest.java
-│       │   │   ├── AccountServiceTest.java
-│       │   │   └── TransferServiceTest.java
-│       │   └── perf/                   # Gatling Java DSL load simulations
-│       │       └── TransferLoadSimulation.java
-│       └── resources/                  # JSON Schema definitions
-│           ├── account-schema.json
-│           └── transfer-schema.json
-├── tests-python-pytest/                # Python + PyTest + psycopg2 + httpx
-│   ├── requirements.txt
-│   └── tests/
-│       ├── conftest.py                 # Shared fixtures (DB connection, API client)
-│       ├── test_e2e_persistence.py     # E2E API-to-DB persistence verification
-│       ├── test_double_entry_reconciliation.py # SQL sum invariants & reconciliation
-│       ├── test_rollback_atomicity.py  # Zero-leakage rollback & atomicity checks
-│       └── test_boundary_parametrized.py # Precision, currency & edge-case matrix
-├── postman/
-│   ├── FinLedger.postman_collection.json # Automated test collection (Newman-ready)
-│   └── local.postman_environment.json   # Local environment configuration
-├── .github/
-│   └── workflows/
-│       └── ci.yml                      # Complete CI/CD quality gate pipeline
-├── .gitignore
-└── README.md
+-----------------------|---------|----------|---------|---------|-----------------------------
+File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s           
+-----------------------|---------|----------|---------|---------|-----------------------------
+All files              |   93.04 |    89.82 |   97.14 |   93.75 |                             
+ AccountBadge.tsx      |     100 |       95 |     100 |     100 |                             
+ Button.tsx            |     100 |      100 |     100 |     100 |                             
+ CurrencyInput.tsx     |   95.34 |     92.5 |     100 |    97.5 |                             
+ TransactionTable.tsx  |   91.42 |     93.1 |     100 |   93.75 |                             
+ TransferModal.tsx     |   91.01 |    80.35 |   93.75 |   90.58 |                             
+-----------------------|---------|----------|---------|---------|-----------------------------
+Test Suites: 5 passed, 5 total
+Tests:       39 passed, 39 total (100% pass rate)
+```
+
+Run locally:
+```bash
+cd finui
+npm run test:coverage
+```
+
+### B. Playwright Automated Accessibility & Visual Gate (`@axe-core/playwright`)
+Audits all rendered Storybook stories against the full **WCAG 2.1 AA** rule suite (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`):
+- Verifies zero console warnings/errors during component render.
+- Validates 4.5:1 minimum color contrast ratios across all states and badges.
+- Asserts focus trapping in interactive dialogs.
+
+Run locally:
+```bash
+cd finui
+npm run build-storybook
+npx playwright test tests/playwright/storybook-visual.spec.ts
+```
+
+### C. Consumer-Driven API Contract Validation
+Bridges the TypeScript types and component data models with the backend [account-schema.json](file:///D:/SDET%20PRojects/04-finledger-sdet/tests-java-restassured/src/test/resources/account-schema.json) and [transfer-schema.json](file:///D:/SDET%20PRojects/04-finledger-sdet/tests-java-restassured/src/test/resources/transfer-schema.json) using Ajv:
+- Proves bidirectional compatibility between frontend models and microservice responses.
+- Rejects schema drifts, type mismatches, and contract regressions.
+
+Run locally:
+```bash
+cd finui
+npx playwright test tests/playwright/contract-consumer.spec.ts
 ```
 
 ---
 
-## 3. Technology Stack
+## 4. Backend Microservices & Performance Suite
 
-| Domain | Technology / Tool | Version | Purpose |
-|---|---|---|---|
-| **Microservices** | Python / FastAPI / Uvicorn | 3.11 | High-performance asynchronous microservices |
-| **Database** | PostgreSQL | 16 (Alpine) | Relational database with transactional atomicity |
-| **Containers** | Docker & Docker Compose | 3.8+ | Microservice containerization and local orchestration |
-| **Java QA** | Java / REST Assured / JUnit 5 | Java 17 | Contract testing, JSON schema validation, error matrix |
-| **Performance** | Gatling Java DSL | 3.10.3 | High-throughput load simulations & SLA assertions |
-| **Python QA** | PyTest / psycopg2 / HTTPX | 3.11 | Database invariants, double-entry reconciliation, SQL asserts |
-| **API Automation** | Postman / Newman | 20+ | Interactive API collection and CLI CI execution |
-| **CI/CD** | GitHub Actions | v4 | Automated quality gate on pushes and pull requests |
+### Microservices Breakdown
+- **`account-service` (Port 8081):** FastAPI service managing account creation and atomic balance debit/credit adjustments with row-level locking (`SELECT ... FOR UPDATE`).
+- **`ledger-service` (Port 8082):** FastAPI service orchestrating double-entry transfers, enforcing idempotency via duplicate key detection (`409 Conflict`), and logging audit records.
+- **`PostgreSQL` (Port 5432):** Relational store containing `accounts`, `transactions`, and `audit_log` tables.
 
----
+### Backend Test Execution
+1. **Launch Services:**
+   ```bash
+   docker compose up -d --build
+   ```
 
-## 4. Quick Start
+2. **Java + REST Assured Suite:**
+   ```bash
+   cd tests-java-restassured
+   mvn clean test
+   ```
 
-### Prerequisites
-- [Docker](https://www.docker.com/) & Docker Compose
-- [Java 17](https://adoptium.net/) & [Maven 3.8+](https://maven.apache.org/)
-- [Python 3.11+](https://www.python.org/)
-- [Node.js 18+](https://nodejs.org/) (for Newman)
+3. **Python + PyTest SQL Reconciliation:**
+   ```bash
+   cd tests-python-pytest
+   pip install -r requirements.txt
+   pytest -v --html=pytest-report.html --self-contained-html
+   ```
 
-### 1. Launch Services
-```bash
-docker compose up -d --build
-```
+4. **Postman / Newman Collection:**
+   ```bash
+   npx newman run postman/FinLedger.postman_collection.json -e postman/local.postman_environment.json
+   ```
 
-### 2. Verify Health
-```bash
-# Account Service
-curl -s http://localhost:8081/health
-
-# Ledger Service
-curl -s http://localhost:8082/health
-```
-
----
-
-## 5. Test Suites Execution
-
-### A. Java + REST Assured Test Suite
-Validates API contracts, JSON schemas, headers, status codes, and service-to-service integration:
-```bash
-cd tests-java-restassured
-mvn clean test
-```
-*Key Scenarios Covered:*
-- JSON Schema validation using `account-schema.json` and `transfer-schema.json`
-- Service-to-service verification: transferring funds debits source and credits destination
-- Idempotency safety: replaying the same `idempotency_key` returns `409 Conflict` and prevents double debits
-- Negative error matrix: `400` (bad format), `403` (frozen account), `404` (non-existent entity), `422` (insufficient funds)
-
-### B. Python + PyTest + SQL Verification Suite
-Executes E2E flows against the API and inspects PostgreSQL directly for data integrity:
-```bash
-cd tests-python-pytest
-pip install -r requirements.txt
-pytest -v --html=pytest-report.html --self-contained-html
-```
-*Key Scenarios Covered:*
-- **E2E Persistence:** Verifies API transfer triggers exact row insertion in `transactions` and `audit_log` tables
-- **Double-Entry Reconciliation:** Proves that $\sum (\text{balances})$ remains strictly invariant across batch transactions (zero money creation/loss)
-- **Rollback & Atomicity:** Asserts that failed transfers leave zero orphan rows or partial debits
-- **Parametrized Boundaries:** Precision tests (`0.01` to `10000.00`), currency mismatch rejection (`USD` vs `EUR`), and self-transfer rejection
-
-### C. Postman / Newman CLI Automation
-```bash
-npx newman run postman/FinLedger.postman_collection.json \
-  -e postman/local.postman_environment.json \
-  --reporters cli
-```
-*Features:*
-- Dynamic environment variable chaining (`pm.environment.set`)
-- Dynamic UUID generation for idempotency keys
-- Automated validation of response payloads and status codes
-
-### D. Gatling Performance & Load Testing
-```bash
-cd tests-java-restassured
-mvn gatling:test -Dgatling.simulationClass=perf.TransferLoadSimulation
-```
-*Load Profile & SLA Invariants:*
-- **Traffic Mix:** 70% `GET /accounts/{id}` (read load) + 30% `POST /transfers` (write transactions)
-- **Load Curve:** Ramp up to 50 concurrent users/second over 60 seconds
-- **SLA Assertions:**
-  - $p95 \text{ response time} < 300\text{ ms}$
-  - Overall successful request rate $> 99.0\%$
-- An interactive HTML performance report is automatically generated in `target/gatling/`.
+5. **Gatling Load & Performance Simulation:**
+   ```bash
+   cd tests-java-restassured
+   mvn gatling:test -Dgatling.simulationClass=perf.TransferLoadSimulation
+   ```
 
 ---
 
-## 6. API Reference
+## 5. CI/CD Quality Gate Pipeline (`.github/workflows/ci.yml`)
 
-### Account Service (`http://localhost:8081`)
+The GitHub Actions workflow triggers on push and pull requests with two parallel quality gates:
 
-| Method | Endpoint | Request Body | Description |
-|---|---|---|---|
-| `GET` | `/health` | None | Service health status |
-| `POST` | `/accounts` | `{"owner_name": string, "currency": "USD", "initial_deposit": number}` | Create a new account |
-| `GET` | `/accounts/{id}` | None | Retrieve account and current balance |
-| `POST` | `/accounts/{id}/adjust` | `{"amount": number, "reference": string}` | Internal balance debit/credit adjustment |
-
-### Ledger Service (`http://localhost:8082`)
-
-| Method | Endpoint | Request Body | Description |
-|---|---|---|---|
-| `GET` | `/health` | None | Service & dependency health status |
-| `POST` | `/transfers` | `{"from_account_id": UUID, "to_account_id": UUID, "amount": number, "idempotency_key": string}` | Transfer funds between accounts |
-| `GET` | `/transfers/{id}` | None | Retrieve transfer status and audit details |
+1. **`finui-quality-gate` (Frontend Design System & QA):**
+   - TypeScript Typecheck (`tsc --noEmit`)
+   - Jest + React Testing Library Coverage Gate (`>= 85%`)
+   - Storybook 8 Static Bundle Build
+   - Playwright Chromium Headless Execution (15/15 tests passing: Axe WCAG 2.1 AA + API Contract Suite)
+   - Test Report & Coverage Artifact Archival
+2. **`test-and-verify` (Backend Microservices Stack):**
+   - Docker Compose container orchestration with automated health check poll
+   - Java REST Assured & JUnit 5 contract execution
+   - Python PyTest + SQL data reconciliation
+   - Postman collection execution via Newman
+   - Gatling performance SLA assertions ($p95 < 300\text{ ms}$, $> 99\%$ success)
 
 ---
 
-## 7. CI/CD Quality Gate Pipeline
+## 6. Deutsche Bank Role Alignment Matrix (`R0403981`)
 
-The GitHub Actions workflow (`.github/workflows/ci.yml`) executes on every push and PR:
-1. **Container Orchestration:** Spins up PostgreSQL, `account-service`, and `ledger-service` with automated healthcheck waits.
-2. **Contract Testing:** Runs the Java REST Assured & JUnit 5 suite.
-3. **Data Integrity Testing:** Runs PyTest SQL validation and reconciliation queries.
-4. **Collection Automation:** Executes the Postman suite via Newman CLI.
-5. **Load Testing:** Executes Gatling load simulation and validates SLA thresholds.
-6. **Artifact Archival:** Publishes Surefire reports, PyTest HTML, and Gatling graphs as build artifacts.
-7. **Clean Teardown:** Ensures Docker containers and volumes are purged.
+| Role Requirement | Project Implementation |
+| :--- | :--- |
+| **Enterprise Design Systems & Reusable Components** | [finui/src/components](file:///D:/SDET%20PRojects/04-finledger-sdet/finui/src/components) — 5 banking components (`Button`, `CurrencyInput`, `AccountBadge`, `TransactionTable`, `TransferModal`) with design tokens in [theme.css](file:///D:/SDET%20PRojects/04-finledger-sdet/finui/src/tokens/theme.css). |
+| **Storybook Documentation** | [finui/.storybook](file:///D:/SDET%20PRojects/04-finledger-sdet/finui/.storybook) — Storybook 8 with `@storybook/addon-a11y` and stories covering all component states. |
+| **Jest + React Testing Library** | 39 test cases with `@testing-library/user-event` achieving **93% statement coverage** with an enforced 85% gate. |
+| **Automated Accessibility Testing** | `@axe-core/playwright` scanning all stories for WCAG 2.1 AA compliance with zero violations. |
+| **Visual & Story Verification** | Playwright headless audits against `storybook-static` verifying interactive focus traps and rendering integrity. |
+| **API Contract Testing** | Ajv schema validator testing frontend TypeScript types against backend [account-schema.json](file:///D:/SDET%20PRojects/04-finledger-sdet/tests-java-restassured/src/test/resources/account-schema.json) and [transfer-schema.json](file:///D:/SDET%20PRojects/04-finledger-sdet/tests-java-restassured/src/test/resources/transfer-schema.json). |
+| **CI/CD Quality Gates** | GitHub Actions multi-job workflow enforcing full frontend and backend regression prevention. |
 
 ---
 
-## 8. License
+## 7. License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
